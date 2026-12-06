@@ -1,0 +1,75 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade pip
+      - run: pip install ".[dev]"
+      - run: pytest -q
+      - name: Demo end to end, every export format
+        run: unplug demo -o demo-out --formats all --no-browser
+  powershell:
+    # the scripts UNPLUG ships and writes must at least parse and pass PSScriptAnalyzer's error rules
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - run: unplug demo -o demo-out --formats ps1 --no-browser
+      - name: Parse and analyse (PowerShell 7 and Windows PowerShell 5.1)
+        shell: pwsh
+        run: |
+          $files = @("unplug/data/Export-UnplugData.ps1", "demo-out/unplug-remediate.ps1")
+          $bad = 0
+          foreach ($f in $files) {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors) { $errors | ForEach-Object { Write-Host "::error file=$f::$($_.Message) (line $($_.Extent.StartLineNumber))" }; $bad++ }
+            else { Write-Host "parsed OK: $f" }
+          }
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          foreach ($f in $files) {
+            $r = Invoke-ScriptAnalyzer -Path $f -Severity Error
+            if ($r) { $r | Format-Table -AutoSize | Out-String | Write-Host; $bad++ }
+          }
+          if ($bad) { exit 1 }
+      - name: Parse in Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          foreach ($f in @("unplug/data/Export-UnplugData.ps1", "demo-out/unplug-remediate.ps1")) {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors) { $errors | ForEach-Object { Write-Host "$f : $($_.Message)" }; exit 1 }
+          }
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit .
+      - name: Check dependencies for known vulnerabilities
+        run: pip-audit

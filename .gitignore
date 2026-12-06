@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+# never commit real exports or reports: they name your people, devices and addresses
+unplug-export/
+unplug-reports/
+unplug-demo/
+unplug-evidence/
+unplug-*.json
+unplug-*.html
+unplug-*.pdf
+unplug-*.xlsx
+unplug-*.docx
+unplug-*.csv
+unplug-*.md
+unplug-remediate*.ps1
+*SignIns*.csv
+*SignIns*.json
+*AuditLogs*.csv
+*AuditLogs*.json
+exportDevice*.csv
+allow*.txt
+*.log
+# launchers written by install.ps1
+UNPLUG.bat
+unplug-cli.bat

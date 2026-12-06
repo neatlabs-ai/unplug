@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unplug-entra"
+version = "0.1.0"
+description = "Find rogue devices planted in Microsoft Entra ID by device-code phishing, explain each one, and write the ordered clean-up. Reads exports; never signs in to your tenant."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "NEATLABS (Security 360, LLC)"}]
+requires-python = ">=3.10"
+dependencies = [
+  "flask>=2.3",
+  "waitress>=2.1",
+  "reportlab>=4.0",
+  "openpyxl>=3.1",
+  "python-docx>=1.0",
+]
+keywords = ["entra-id", "azure-ad", "device-code-phishing", "incident-response", "roadtools", "microsoft-365", "threat-hunting", "kql"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Security",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/neatlabs-ai/unplug"
+Issues = "https://github.com/neatlabs-ai/unplug/issues"
+
+[project.scripts]
+unplug = "unplug.cli:main"
+
+[tool.setuptools]
+packages = ["unplug", "unplug.exports", "unplug.assets", "unplug.data"]
+
+[tool.setuptools.package-data]
+"unplug.assets" = ["*.html", "*.css", "*.js"]
+"unplug.data" = ["*.ps1"]

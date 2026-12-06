@@ -1,0 +1,17 @@
+name: Wrong verdict / new indicator
+description: UNPLUG flagged a real device, missed a rogue one, or there's a new campaign indicator
+labels: [verdict]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please share only what's needed: the indicator IDs and points from the device's "Why this score" panel, and
+        the OS build / name pattern. Use the share-safe JSON if you attach anything. Never paste user names or tenant IDs.
+  - type: input
+    id: version
+    attributes: {label: UNPLUG version}
+    validations: {required: true}
+  - type: textarea
+    id: verdict
+    attributes: {label: What UNPLUG said and what you expected (or the new indicator and a public source)}
+    validations: {required: true}
